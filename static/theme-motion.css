@@ -1767,6 +1767,10 @@ body.student-portal #hero-review-btn {
   gap: 12px;
 }
 
+.portal-card button[type="submit"] {
+  margin-top: auto;
+}
+
 .portal-card h2 {
   font-family: var(--font-serif);
   font-size: 1.32rem;
