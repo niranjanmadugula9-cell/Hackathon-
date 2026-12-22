@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PaperCraft Studio — Automated Question Paper, Solution &amp; Exam Query Platform</title>
+  <meta name="description" content="Generate balanced, non-repeating question papers with verified step-by-step solutions for Indian Government Exams (1-Tier, 2-Tier, 3-Tier) and university syllabi. Includes teacher review workflow, PDF/Word templates, and a context-aware query bot.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='6' fill='%237C3AED'/%3E%3Cpath d='M9 10.5C9 9.67 9.67 9 10.5 9H16V23H10.5C9.67 23 9 22.33 9 21.5V10.5Z' fill='%23FFFFFF'/%3E%3Cpath d='M23 10.5C23 9.67 22.33 9 21.5 9H16V23H21.5C22.33 23 23 22.33 23 21.5V10.5Z' fill='%23E2E8F0'/%3E%3Cpath d='M18.2 15.8L20 17.6L23.5 13.6' stroke='%2338BDF8' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css?v=5">
+  <link rel="stylesheet" href="/static/theme-motion.css?v=8">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Navigation Bar -->
+    <header class="topbar" id="topbar">
+      <div class="topbar-inner">
+        <a href="#exams" class="brand" id="brand-link" aria-label="PaperCraft Studio Home">
+          <svg class="brand-crest" width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <rect x="2" y="2" width="28" height="28" rx="6" fill="#7C3AED"/>
+            <path d="M9 10.5C9 9.67 9.67 9 10.5 9H16V23H10.5C9.67 23 9 22.33 9 21.5V10.5Z" fill="#FFFFFF" fill-opacity="0.95"/>
+            <path d="M23 10.5C23 9.67 22.33 9 21.5 9H16V23H21.5C22.33 23 23 22.33 23 21.5V10.5Z" fill="#FFFFFF" fill-opacity="0.76"/>
+            <path d="M18.2 15.8L20 17.6L23.5 13.6" stroke="#38BDF8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="brand-text">
+            <strong>PaperCraft Studio</strong>
+            <small>IGNITE-2026 &middot; Exam Intelligence</small>
+          </span>
+        </a>
+
+        <nav class="primary-nav" id="primary-nav" aria-label="Main navigation">
+          <span class="nav-group-tag" aria-hidden="true">Study</span>
+          <button type="button" class="nav-tab active" data-tab="exams" id="tab-btn-exams">Exams</button>
+          <button type="button" class="nav-tab" data-tab="builder" id="tab-btn-builder">Builder</button>
+          <button type="button" class="nav-tab" data-tab="take" id="tab-btn-take">Take Exam</button>
+          <button type="button" class="nav-tab" data-tab="performance" id="tab-btn-performance">
+            Results <span class="nav-counter ok-counter" id="nav-perf-badge">0</span>
+          </button>
+          <span class="nav-divider" aria-hidden="true"></span>
+          <span class="nav-group-tag" aria-hidden="true">Faculty</span>
+          <button type="button" class="nav-tab" data-tab="bank" id="tab-btn-bank">Bank</button>
+          <button type="button" class="nav-tab" data-tab="review" id="tab-btn-review">
+            Review <span class="nav-counter" id="nav-review-badge">0</span>
+          </button>
+          <button type="button" class="nav-tab" data-tab="export" id="tab-btn-export">Export</button>
+        </nav>
+
+        <div class="topbar-actions">
+          <label class="squash-toggle squash-toggle-sm" for="theme-toggle-input" title="Switch Light / Dark Grid Theme">
+            <input type="checkbox" id="theme-toggle-input" aria-label="Toggle dark mode">
+            <span class="squash-track"><span class="squash-thumb"></span></span>
+            <span class="squash-label" id="theme-toggle-label">Light</span>
+          </label>
+          <button type="button" class="chip-btn" id="open-settings-btn" title="Configure LLM provider (Demo / Gemini / OpenAI)">
+            <span class="status-dot" id="provider-dot"></span>
+            <span id="provider-label">Demo Mode</span>
+          </button>
+          <div class="origin-menu-wrap">
+            <button type="button" class="chip-btn profile-btn" id="open-menu-btn" aria-haspopup="true" aria-expanded="false" title="Account & Quick Menu">
+              <span id="current-user-label">Dr. Ananya Rao</span>
+              <span style="font-size:0.65rem;opacity:0.7">▾</span>
+            </button>
+            <div class="origin-menu hidden" id="origin-account-menu" role="menu">
+              <div class="origin-menu-head">
+                <strong id="menu-user-name">Dr. Ananya Rao</strong>
+                <span id="menu-user-role">Teacher &middot; Examination Cell</span>
+              </div>
+              <button type="button" class="origin-menu-item" role="menuitem" id="menu-go-saved">
+                <span>Saved Bookmarks</span>
+                <span class="badge badge-neutral mono" id="menu-saved-count">0</span>
+              </button>
+              <button type="button" class="origin-menu-item" role="menuitem" id="menu-go-perf">
+                <span>Performance Report</span>
+                <span>&rarr;</span>
+              </button>
+              <button type="button" class="origin-menu-item" role="menuitem" id="menu-open-settings">
+                <span>LLM Provider Settings</span>
+                <span>&rarr;</span>
+              </button>
+              <button type="button" class="origin-menu-item" role="menuitem" id="menu-open-gas">
+                <span>Google Apps Script</span>
+                <span class="badge badge-neutral mono" id="menu-gas-badge">Setup</span>
+              </button>
+              <button type="button" class="origin-menu-item" role="menuitem" id="menu-open-faceunlock">
+                <span>FaceUnlock AI</span>
+                <span class="badge badge-neutral mono">Cam</span>
+              </button>
+              <button type="button" class="origin-menu-item" role="menuitem" id="menu-open-portal">
+                <span>Switch Portal</span>
+                <span class="badge badge-neutral mono" id="menu-portal-badge">Faculty</span>
+              </button>
+              <button type="button" class="origin-menu-item" role="menuitem" id="open-auth-btn">
+                <span>Switch Teacher Account</span>
+                <span>&rarr;</span>
+              </button>
+              <button type="button" class="origin-menu-item" role="menuitem" id="menu-portal-logout" style="color:var(--danger,#B91C1C);border-top:1px solid var(--border);margin-top:4px;padding-top:8px">
+                <span>Log Out</span>
+                <span>&rarr;</span>
+              </button>
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm magnetic-target" id="toggle-bot-btn">
+            Query Bot
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="main-content" id="main-content">
+
+      <!-- Organized Guided Workflow Strip -->
+      <div class="workflow-strip" id="workflow-strip" aria-label="Assessment workflow">
+        <div class="workflow-steps">
+          <button type="button" class="wf-step active" data-wf-tab="exams"><span class="wf-num">1</span><span>Select Exam</span></button>
+          <span class="wf-arrow" aria-hidden="true">&rarr;</span>
+          <button type="button" class="wf-step" data-wf-tab="builder"><span class="wf-num">2</span><span>Build Blueprint</span></button>
+          <span class="wf-arrow" aria-hidden="true">&rarr;</span>
+          <button type="button" class="wf-step" data-wf-tab="take"><span class="wf-num">3</span><span>Take Exam</span></button>
+          <span class="wf-arrow" aria-hidden="true">&rarr;</span>
+          <button type="button" class="wf-step" data-wf-tab="performance"><span class="wf-num">4</span><span>Evaluate Results</span></button>
+          <span aria-hidden="true" style="color:var(--border-strong);margin:0 2px">|</span>
+          <button type="button" class="wf-link" data-ext-tab="college">College</button>
+          <span aria-hidden="true">&middot;</span>
+          <button type="button" class="wf-link" data-ext-tab="faceunlock">Face Unlock</button>
+        </div>
+        <div class="workflow-faculty">
+          <span class="wf-faculty-label">Faculty:</span>
+          <button type="button" class="wf-link" data-ext-tab="pipeline">Pipeline</button>
+          <span aria-hidden="true">&middot;</span>
+          <button type="button" class="wf-link" data-wf-tab="bank">Bank</button>
+          <span aria-hidden="true">&middot;</span>
+          <button type="button" class="wf-link" data-ext-tab="analytics">Analytics</button>
+          <span aria-hidden="true">&middot;</span>
+          <button type="button" class="wf-link" data-wf-tab="review">Review</button>
+          <span aria-hidden="true">&middot;</span>
+          <button type="button" class="wf-link" data-ext-tab="students">Students</button>
+          <span aria-hidden="true">&middot;</span>
+          <button type="button" class="wf-link" data-wf-tab="export">Export</button>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm wf-logout-btn" id="wf-logout-btn" style="padding:3px 10px;font-size:0.74rem">Log Out</button>
+      </div>
+
+      <!-- ============== TAB 1: EXAMS & GUIDE ============== -->
+      <section class="tab-panel active" id="panel-exams" aria-labelledby="hero-heading">
+        <div class="editorial-hero">
+          <div class="hero-copy">
+            <div class="ai-kicker"><span class="ai-kicker-dot"></span> AI Assessment Grid &middot; IGNITE-2026</div>
+            <h1 id="hero-heading">Automated question papers built for <span class="hero-gradient-word">accuracy, balance,</span> and real exam formats.</h1>
+            <p class="hero-lead">
+              Generate complete papers from any syllabus, pasted notes, or our guide to <strong>One-Tier, Two-Tier, and Three-Tier Indian Government Examinations</strong> — answer keys and step-by-step solutions unlock only after you submit.
+            </p>
+            <div class="hero-actions">
+              <button type="button" class="btn btn-primary magnetic-target" id="hero-build-btn">Create a Balanced Paper</button>
+              <button type="button" class="btn btn-secondary magnetic-target" id="hero-take-btn">Take Practice Exam</button>
+              <button type="button" class="btn btn-ghost" id="hero-review-btn">Teacher Review Queue</button>
+            </div>
+          </div>
+
+          <div class="pillars-panel" aria-label="IGNITE-2026 Four Solved Limitations">
+            <div class="pillars-heading">IGNITE-2026 Core Safeguards</div>
+            <div class="pillar-row">
+              <span class="pillar-num">01</span>
+              <div>
+                <strong>No Repeated Questions</strong>
+                <p>Tracks used bank items &amp; flags similarity before insertion.</p>
+              </div>
+            </div>
+            <div class="pillar-row">
+              <span class="pillar-num">02</span>
+              <div>
+                <strong>Balanced Unit &amp; Marks Rules</strong>
+                <p>Every unit must appear and total marks match exactly.</p>
+              </div>
+            </div>
+            <div class="pillar-row">
+              <span class="pillar-num">03</span>
+              <div>
+                <strong>Mandatory Teacher Review</strong>
+                <p>Verify, edit, flag, or regenerate before locking as final.</p>
+              </div>
+            </div>
+            <div class="pillar-row">
+              <span class="pillar-num">04</span>
+              <div>
+                <strong>Institution Templates &amp; Export</strong>
+                <p>College, UPSC, CBT, or custom format to PDF &amp; Word (.docx).</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Compact KPI Strip -->
+        <div class="metrics-strip" id="overview-metrics">
+          <div class="metric-item">
+            <span class="metric-value" id="stat-exams">—</span>
+            <span class="metric-label">Exam tracks mapped</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-value" id="stat-available">—</span>
+            <span class="metric-label">Unused bank questions</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-value" id="stat-used">—</span>
+            <span class="metric-label">Blocked as used</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-value" id="stat-review">—</span>
+            <span class="metric-label">Papers in review</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-value" id="stat-templates">—</span>
+            <span class="metric-label">Export templates</span>
+          </div>
+        </div>
+
+        <!-- Tier Comparison Table from Uploaded PDF -->
+        <div class="section-block">
+          <div class="section-head">
+            <div>
+              <h2>Indian Government Examinations by Selection Process</h2>
+              <p class="section-sub">Reference directory compiled directly from the 1-Tier, 2-Tier, and 3-Tier selection guide.</p>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table" id="tier-overview-table">
+              <thead>
+                <tr>
+                  <th>Tier Type</th>
+                  <th>Typical Selection Flow</th>
+                  <th>Interview?</th>
+                  <th>Major Representative Exams</th>
+                </tr>
+              </thead>
+              <tbody id="tier-overview-body"></tbody>
+            </table>
+          </div>
+
+          <div class="overlap-note">
+            <div class="overlap-title">Strategic Note — Overlapping Core Sections</div>
+            <p>
+              Most exams share four core sections: <span id="overlap-tags" class="inline-tags"></span>. Preparing for a comprehensive <strong>3-Tier</strong> exam (e.g., RBI Grade B, SBI PO, UPSC CSE) or rigorous <strong>2-Tier</strong> exam (e.g., SSC CGL) naturally prepares aspirants for overlapping 1-Tier and clerical exams.
+            </p>
+          </div>
+        </div>
+
+        <!-- Searchable Exam Directory -->
+        <div class="section-block">
+          <div class="filter-toolbar">
+            <div class="filter-group" role="tablist" aria-label="Filter exams by tier">
+              <button type="button" class="filter-pill active" data-tier="All" id="tier-filter-all">All Tiers</button>
+              <button type="button" class="filter-pill" data-tier="3-Tier" id="tier-filter-3">3-Tier (Interview)</button>
+              <button type="button" class="filter-pill" data-tier="2-Tier" id="tier-filter-2">2-Tier (No Interview)</button>
+              <button type="button" class="filter-pill" data-tier="1-Tier" id="tier-filter-1">1-Tier (Single CBT)</button>
+              <button type="button" class="filter-pill" data-tier="Custom" id="tier-filter-custom">College / Custom</button>
+              <button type="button" class="filter-pill" data-tier="Saved" id="tier-filter-saved">Saved &#9829;</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <div class="search-expand">
+                <svg class="search-expand-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M13.5 13.5L17 17" stroke-linecap="round"/></svg>
+                <input type="search" id="exam-search-input" class="input-control" placeholder="Search exams…" aria-label="Search examinations">
+                <span class="search-kbd">/</span>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-toggle-all-cats">Collapse All</button>
+            </div>
+          </div>
+
+          <div class="exam-groups" id="exam-grid"></div>
+        </div>
+      </section>
+
+      <!-- ============== TAB 2: PAPER BUILDER ============== -->
+      <section class="tab-panel" id="panel-builder" aria-labelledby="builder-heading">
+        <div class="page-head">
+          <div>
+            <h1 id="builder-heading">Paper Builder &amp; Blueprint Studio</h1>
+            <p class="section-sub">Configure syllabus units, marks rules, difficulty balance, and anti-repeat thresholds. Answer keys and solutions stay hidden until you complete and submit the exam.</p>
+          </div>
+          <div class="page-head-actions">
+            <button type="button" class="btn btn-secondary" id="btn-auto-balance">Auto-Balance Marks</button>
+            <button type="button" class="btn btn-primary" id="btn-generate-paper">Generate Question Paper</button>
+          </div>
+        </div>
+
+        <div class="builder-layout">
+          <div class="builder-main surface">
+            <div class="step-section-head">
+              <span class="step-badge">01</span>
+              <div>
+                <h3>Exam Preset &amp; Paper Header</h3>
+                <span class="field-hint">Choose an exam directory preset or set custom marks, duration, and format.</span>
+              </div>
+            </div>
+            <div class="form-row-2">
+              <div class="field">
+                <label for="bp-exam-select">Source Exam / Preset</label>
+                <select id="bp-exam-select" class="input-control"></select>
+              </div>
+              <div class="field">
+                <label for="bp-title-input">Question Paper Title</label>
+                <input type="text" id="bp-title-input" class="input-control" value="SSC CGL Tier-1 Practice Set">
+              </div>
+            </div>
+
+            <div class="form-row-4">
+              <div class="field">
+                <label for="bp-total-marks">Target Total Marks</label>
+                <input type="number" id="bp-total-marks" class="input-control mono" min="2" max="500" value="40">
+              </div>
+              <div class="field">
+                <label for="bp-duration">Duration (minutes)</label>
+                <input type="number" id="bp-duration" class="input-control mono" min="10" max="300" value="60">
+              </div>
+              <div class="field">
+                <label for="bp-neg-marking">Negative Marking</label>
+                <input type="number" id="bp-neg-marking" class="input-control mono" step="0.01" min="0" max="5" value="0.5">
+              </div>
+              <div class="field">
+                <label for="bp-question-type">Question Format</label>
+                <select id="bp-question-type" class="input-control">
+                  <option value="Mixed">Mixed (MCQ + Short/Desc)</option>
+                  <option value="MCQ">Objective MCQ Only</option>
+                  <option value="Short Answer">Short Answer Only</option>
+                  <option value="Descriptive">Descriptive / Essay Only</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="divider-rule"></div>
+
+            <div class="step-section-head">
+              <span class="step-badge">02</span>
+              <div>
+                <h3>Syllabus Notes &amp; Unit Blueprint</h3>
+                <span class="field-hint">Limitation 02: Every unit must appear and marks must match Target Total Marks exactly.</span>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-add-unit" style="margin-left:auto">+ Add Unit</button>
+            </div>
+
+            <div class="field mb-sm">
+              <label for="bp-syllabus-notes">Custom Syllabus / Pasted Study Notes (Optional)</label>
+              <textarea id="bp-syllabus-notes" class="input-control textarea-sm" rows="3" placeholder="Paste syllabus topics, lecture notes, formulas, or exam focus areas here..."></textarea>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table compact-table" id="bp-units-table">
+                <thead>
+                  <tr>
+                    <th>Syllabus Unit / Section</th>
+                    <th style="width:110px">Questions</th>
+                    <th style="width:110px">Marks</th>
+                    <th style="width:110px">Share</th>
+                    <th style="width:54px"></th>
+                  </tr>
+                </thead>
+                <tbody id="bp-units-body"></tbody>
+              </table>
+            </div>
+
+            <div class="divider-rule"></div>
+
+            <!-- Difficulty Mix -->
+            <div class="step-section-head">
+              <span class="step-badge">03</span>
+              <div>
+                <h3>Difficulty Distribution</h3>
+                <span class="field-hint">Easy, Medium, and Hard percentages must total 100%.</span>
+              </div>
+              <span class="mono small-note" id="diff-sum-label" style="margin-left:auto">Sum: 100%</span>
+            </div>
+            <div class="form-row-3">
+              <div class="field">
+                <label for="diff-easy">Easy (%)</label>
+                <input type="number" id="diff-easy" class="input-control mono" min="0" max="100" value="30">
+              </div>
+              <div class="field">
+                <label for="diff-medium">Medium (%)</label>
+                <input type="number" id="diff-medium" class="input-control mono" min="0" max="100" value="50">
+              </div>
+              <div class="field">
+                <label for="diff-hard">Hard (%)</label>
+                <input type="number" id="diff-hard" class="input-control mono" min="0" max="100" value="20">
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Sidebar: Live Blueprint Auditor & Safeguard Controls -->
+          <aside class="builder-aside">
+            <div class="surface aside-block">
+              <div class="aside-head">
+                <h3>Live Balance Auditor</h3>
+                <span class="status-badge" id="bp-status-badge">Checking…</span>
+              </div>
+              <div class="meter-row">
+                <span>Allocated Marks</span>
+                <strong class="mono" id="bp-marks-readout">40 / 40</strong>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" id="bp-marks-bar" style="width:100%"></div>
+              </div>
+              <div class="meter-row mt-md">
+                <span>Unit Coverage</span>
+                <strong class="mono" id="bp-units-readout">4 / 4 Units</strong>
+              </div>
+              <ul class="audit-checklist" id="bp-issues-list"></ul>
+            </div>
+
+            <div class="surface aside-block">
+              <h3>Anti-Repeat Safeguards</h3>
+              <div class="toggle-row">
+                <span>Exclude questions used in earlier papers</span>
+                <label class="squash-toggle squash-toggle-sm" for="bp-exclude-used">
+                  <input type="checkbox" id="bp-exclude-used" checked>
+                  <span class="squash-track"><span class="squash-thumb"></span></span>
+                </label>
+              </div>
+              <div class="field mt-md">
+                <div class="label-row">
+                  <label for="bp-sim-threshold">Similarity Block Threshold</label>
+                  <span class="mono" id="bp-sim-label">65%</span>
+                </div>
+                <input type="range" id="bp-sim-threshold" min="40" max="95" step="5" value="65" class="range-input">
+                <span class="field-hint">Flags near-duplicates using token cosine, word bigram &amp; char 4-gram overlap.</span>
+              </div>
+              <div class="field mt-md">
+                <label for="bp-template-select">Output Format Template</label>
+                <select id="bp-template-select" class="input-control"></select>
+              </div>
+            </div>
+
+            <div class="surface aside-block note-block">
+              <div class="aside-note-title">What happens on Generate?</div>
+              <p>Generated papers open directly in <strong>Take Exam</strong> mode with clickable option buttons and <strong>zero answer keys or solutions shown</strong>. Your answer key, step-by-step solutions, and unit-wise score breakdown unlock only after you submit — and faculty can verify items anytime in <strong>Review</strong>.</p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ============== TAB: TAKE EXAM (ANSWERS HIDDEN) ============== -->
+      <section class="tab-panel" id="panel-take" aria-labelledby="take-heading">
+        <div class="page-head">
+          <div>
+            <h1 id="take-heading">Interactive Exam Hall</h1>
+            <p class="section-sub">Select your answers using the option buttons below. Answer keys and step-by-step solutions remain locked until you submit your attempt.</p>
+          </div>
+          <div class="page-head-actions">
+            <select id="take-paper-select" class="input-control" aria-label="Select paper to attempt"></select>
+            <div class="exam-timer-pill" id="exam-timer-pill" title="Elapsed / Remaining time">
+              <span class="mono" id="exam-timer-display">30:00</span>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-toggle-timer">Pause</button>
+            <button type="button" class="btn btn-primary" id="btn-submit-exam">Submit &amp; View Solutions</button>
+          </div>
+        </div>
+
+        <div id="take-retry-banner" class="inline-alert info mb-sm hidden"></div>
+
+        <div class="take-layout">
+          <div class="take-main surface" id="take-question-stage">
+            <div class="take-empty">Select or generate a question paper to begin attempting questions.</div>
+          </div>
+
+          <aside class="take-aside">
+            <div class="surface aside-block">
+              <div class="aside-head">
+                <h3>Question Palette</h3>
+                <span class="badge badge-neutral mono" id="take-progress-badge">0 / 0</span>
+              </div>
+              <div class="palette-legend">
+                <span><i class="pal-dot answered"></i> Answered</span>
+                <span><i class="pal-dot marked"></i> Marked</span>
+                <span><i class="pal-dot empty"></i> Unanswered</span>
+              </div>
+              <div class="palette-grid" id="take-palette-grid"></div>
+              <div class="divider-rule"></div>
+              <div class="field mb-sm">
+                <label for="take-candidate-name">Candidate Name</label>
+                <input type="text" id="take-candidate-name" class="input-control" placeholder="Your name">
+              </div>
+              <div class="exam-meta-summary" id="take-meta-summary"></div>
+              <button type="button" class="btn btn-primary full-w mt-md hold-btn" id="btn-submit-exam-aside" title="Hold 0.8s to submit exam and unlock answer key">Hold to Submit &amp; Unlock Key</button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ============== TAB: PERFORMANCE EVALUATION ============== -->
+      <section class="tab-panel" id="panel-performance" aria-labelledby="perf-heading">
+        <div class="page-head">
+          <div>
+            <h1 id="perf-heading">Performance Evaluation</h1>
+            <p class="section-sub">Track accuracy, negative marking impact, unit-wise strengths, and unlocked step-by-step solutions across every completed attempt.</p>
+          </div>
+          <div class="page-head-actions">
+            <select id="perf-attempt-select" class="input-control" aria-label="Select completed attempt"></select>
+            <button type="button" class="btn btn-secondary" id="btn-retry-wrong" disabled>Retry Wrong Only</button>
+            <button type="button" class="btn btn-primary" id="btn-retake-full" disabled>Retake Full Paper</button>
+          </div>
+        </div>
+
+        <!-- Aggregate Performance KPI Strip -->
+        <div class="metrics-strip perf-kpi-strip" id="perf-overall-kpis">
+          <div class="metric-item">
+            <span class="metric-value" id="perf-stat-attempts">0</span>
+            <span class="metric-label">Completed attempts</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-value" id="perf-stat-avg-score">0%</span>
+            <span class="metric-label">Average score</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-value" id="perf-stat-avg-acc">0%</span>
+            <span class="metric-label">Average accuracy</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-value" id="perf-stat-best">0%</span>
+            <span class="metric-label">Best score</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-value" id="perf-stat-correct">0</span>
+            <span class="metric-label">Total correct</span>
+          </div>
+        </div>
+
+        <div id="perf-content-area" class="mt-lg"></div>
+
+        <!-- Attempt History Table -->
+        <div class="section-block" id="perf-history-section">
+          <div class="section-head">
+            <div>
+              <h2>Attempt History</h2>
+              <p class="section-sub">Every submitted test is saved locally in SQLite and can sync straight to Google Sheets.</p>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-gas-sync-attempts">Sync All to Sheet</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table" id="perf-history-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Paper</th>
+                  <th>Candidate</th>
+                  <th>Mode</th>
+                  <th>Net Score</th>
+                  <th>Accuracy</th>
+                  <th>Time</th>
+                  <th>Band</th>
+                  <th style="width:150px">Action</th>
+                </tr>
+              </thead>
+              <tbody id="perf-history-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============== TAB 3: QUESTION BANK ============== -->
+      <section class="tab-panel" id="panel-bank" aria-labelledby="bank-heading">
+        <div class="page-head">
+          <div>
+            <h1 id="bank-heading">Question Bank &amp; Similarity Guard</h1>
+            <p class="section-sub">Track every question's prior paper usage, verify step-by-step solutions, and detect paraphrased duplicates before adding new questions.</p>
+          </div>
+          <div class="page-head-actions">
+            <a href="/api/questions/export/csv" class="btn btn-secondary btn-sm" download title="Download full question bank as CSV">Export CSV</a>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-gas-pull-bank" title="Import new questions from Google Sheets">Pull from Sheet</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-gas-push-bank" title="Upsert question bank to Google Sheets">Push to Sheet</button>
+            <button type="button" class="btn btn-primary" id="btn-open-add-q">+ Add Question</button>
+          </div>
+        </div>
+
+        <!-- Live Similarity Checker -->
+        <div class="surface sim-checker-box">
+          <div class="sim-checker-head">
+            <div>
+              <h3>Live Similarity &amp; Repeat Checker</h3>
+              <p class="field-hint">Test any draft question against all banked and previously used items (try pasting: <em>"A 180m long train crosses a pole in 9 seconds, find speed in km/h"</em>).</p>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-run-sim-check">Check Similarity</button>
+          </div>
+          <textarea id="sim-input-text" class="input-control textarea-sm" rows="2" placeholder="Paste a candidate question to check for repeats or paraphrased overlap..."></textarea>
+          <div id="sim-results-area" class="sim-results hidden"></div>
+        </div>
+
+        <!-- Filters -->
+        <div class="filter-toolbar mt-lg">
+          <div class="filter-inline">
+            <select id="bank-unit-filter" class="input-control" aria-label="Filter by unit">
+              <option value="All">All Units</option>
+            </select>
+            <select id="bank-diff-filter" class="input-control" aria-label="Filter by difficulty">
+              <option value="All">All Difficulties</option>
+              <option value="Easy">Easy</option>
+              <option value="Medium">Medium</option>
+              <option value="Hard">Hard</option>
+            </select>
+            <select id="bank-status-filter" class="input-control" aria-label="Filter by usage status">
+              <option value="All">All Statuses</option>
+              <option value="available">Available (Unused)</option>
+              <option value="used">Used in Earlier Paper</option>
+            </select>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+            <label class="squash-toggle squash-toggle-sm" for="bank-group-toggle" title="Group questions under unit section headers">
+              <input type="checkbox" id="bank-group-toggle" checked>
+              <span class="squash-track"><span class="squash-thumb"></span></span>
+              <span class="squash-label">Group by Unit</span>
+            </label>
+            <div class="search-expand">
+              <svg class="search-expand-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M13.5 13.5L17 17" stroke-linecap="round"/></svg>
+              <input type="search" id="bank-search-input" class="input-control" placeholder="Search bank…" aria-label="Search question bank">
+              <span class="search-kbd">/</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="bank-list" id="bank-list"></div>
+      </section>
+
+      <!-- ============== TAB 4: TEACHER REVIEW ============== -->
+      <section class="tab-panel" id="panel-review" aria-labelledby="review-heading">
+        <div class="page-head">
+          <div>
+            <h1 id="review-heading">Teacher Review Gate</h1>
+            <p class="section-sub">Limitation 03 Safeguard: AI-written questions can contain errors. Every question must be verified and approved before locking the paper as Official Final.</p>
+          </div>
+          <div class="page-head-actions">
+            <select id="review-paper-select" class="input-control" aria-label="Select paper to review"></select>
+            <button type="button" class="btn btn-secondary" id="btn-toggle-review-keys">Show Keys &amp; Solutions</button>
+            <button type="button" class="btn btn-secondary" id="btn-review-take-exam">Take Paper</button>
+            <button type="button" class="btn btn-secondary" id="btn-approve-all">Approve Remaining</button>
+            <button type="button" class="btn btn-primary hold-btn" id="btn-finalize-paper">Hold to Finalize</button>
+          </div>
+        </div>
+
+        <div id="review-paper-summary" class="surface review-summary-bar"></div>
+        <div id="review-questions-list" class="review-list"></div>
+      </section>
+
+      <!-- ============== TAB 5: TEMPLATES & EXPORT ============== -->
+      <section class="tab-panel" id="panel-export" aria-labelledby="export-heading">
+        <div class="page-head">
+          <div>
+            <h1 id="export-heading">Templates &amp; Export Studio</h1>
+            <p class="section-sub">Limitation 04 Safeguard: Adapt any paper to College Semester, UPSC Descriptive, SSC/Banking CBT, or custom formats and export to PDF or Word (.docx).</p>
+          </div>
+          <div class="page-head-actions">
+            <select id="export-paper-select" class="input-control" aria-label="Select paper to export"></select>
+            <button type="button" class="btn btn-secondary" id="btn-print-paper">Print / Browser PDF</button>
+            <button type="button" class="btn btn-secondary" id="btn-download-docx">Download Word (.docx)</button>
+            <button type="button" class="btn btn-primary" id="btn-download-pdf">Download PDF (.pdf)</button>
+          </div>
+        </div>
+
+        <div class="export-layout">
+          <aside class="export-sidebar">
+            <div class="surface aside-block">
+              <h3>Paper Format Template</h3>
+              <div id="template-list" class="template-selector"></div>
+            </div>
+
+            <div class="surface aside-block">
+              <h3>Export Packet Content</h3>
+              <div class="radio-stack" id="export-mode-group">
+                <label class="radio-row"><input type="radio" name="export-mode" value="paper" checked> <span>Question Paper Only (Student Copy)</span></label>
+                <label class="radio-row"><input type="radio" name="export-mode" value="solutions"> <span>Answer Key &amp; Step-by-Step Solutions Only</span></label>
+                <label class="radio-row"><input type="radio" name="export-mode" value="combined"> <span>Combined (Paper + Answer Key &amp; Solutions)</span></label>
+              </div>
+            </div>
+
+            <div class="surface aside-block">
+              <div class="label-row">
+                <h3>Google Docs &amp; Gmail</h3>
+                <button type="button" class="btn btn-ghost btn-sm" id="btn-export-open-gas">Setup</button>
+              </div>
+              <div class="field">
+                <label for="gas-export-email">Recipient Email (optional)</label>
+                <input type="email" id="gas-export-email" class="input-control" placeholder="faculty@college.edu">
+              </div>
+              <div class="gas-action-row mt-sm">
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-gas-export-doc" style="flex:1">Export to Google Doc</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-gas-email-paper" style="flex:1">Email via Gmail</button>
+              </div>
+              <div id="gas-export-result" class="field-hint mt-sm">Uses the active template &amp; packet mode above.</div>
+            </div>
+
+            <div class="surface aside-block">
+              <div class="label-row">
+                <h3>Customize Template</h3>
+                <button type="button" class="btn btn-ghost btn-sm" id="btn-new-template">New Copy</button>
+              </div>
+              <form id="template-editor-form" class="compact-form">
+                <input type="hidden" id="tpl-id">
+                <div class="field">
+                  <label for="tpl-name">Template Name</label>
+                  <input type="text" id="tpl-name" class="input-control" required>
+                </div>
+                <div class="field">
+                  <label for="tpl-institution">Institution / Board Header</label>
+                  <input type="text" id="tpl-institution" class="input-control" required>
+                </div>
+                <div class="field">
+                  <label for="tpl-department">Department / Subtitle</label>
+                  <input type="text" id="tpl-department" class="input-control">
+                </div>
+                <div class="field">
+                  <label for="tpl-instructions">Instructions (one per line)</label>
+                  <textarea id="tpl-instructions" class="input-control textarea-sm" rows="3"></textarea>
+                </div>
+                <div class="field">
+                  <label for="tpl-footer">Footer Text</label>
+                  <input type="text" id="tpl-footer" class="input-control">
+                </div>
+                <div class="checkbox-grid">
+                  <label class="check-inline"><input type="checkbox" id="tpl-show-marks" checked> Marks column</label>
+                  <label class="check-inline"><input type="checkbox" id="tpl-show-unit" checked> Unit tags</label>
+                  <label class="check-inline"><input type="checkbox" id="tpl-show-diff"> Difficulty tags</label>
+                  <label class="check-inline"><input type="checkbox" id="tpl-show-neg"> Neg. marking</label>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm mt-md full-w">Save Template</button>
+              </form>
+            </div>
+          </aside>
+
+          <!-- Live A4 Preview Sheet -->
+          <div class="paper-stage">
+            <div class="paper-sheet" id="a4-preview-sheet"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============== EXTENDED TABS (Parity + Video Lock) ============== -->
+      <section class="tab-panel" id="panel-college" aria-label="College and University Portal"></section>
+      <section class="tab-panel" id="panel-pipeline" aria-label="5-Stage ETL Data Pipeline"></section>
+      <section class="tab-panel" id="panel-analytics" aria-label="Business Analytics Suite"></section>
+      <section class="tab-panel" id="panel-students" aria-label="Registered Students Registry"></section>
+      <section class="tab-panel" id="panel-faceunlock" aria-label="FaceUnlock AI"></section>
+      <section class="tab-panel" id="panel-access-denied" aria-label="Access Denied"></section>
+    </main>
+
+    <!-- Slide-Over Context-Aware Query Bot Drawer -->
+    <aside class="bot-drawer" id="bot-drawer" aria-label="Context-Aware Query Bot">
+      <div class="bot-header">
+        <div>
+          <h3>Query Bot</h3>
+          <p id="bot-context-label">Grounded in Exams Guide, Question Bank &amp; Active Paper</p>
+        </div>
+        <div class="bot-header-actions">
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-clear-chat">Clear</button>
+          <button type="button" class="icon-close" id="btn-close-bot" aria-label="Close Query Bot">&times;</button>
+        </div>
+      </div>
+
+      <div class="bot-prompts" id="bot-starter-prompts">
+        <button type="button" class="prompt-chip" data-prompt="Explain Q1 step by step with a shortcut">Explain Q1 + shortcut</button>
+        <button type="button" class="prompt-chip" data-prompt="Which 3-tier exams have an interview?">3-tier interview exams</button>
+        <button type="button" class="prompt-chip" data-prompt="Compare SSC CGL and APPSC Group 2">SSC CGL vs APPSC Grp 2</button>
+        <button type="button" class="prompt-chip" data-prompt="Is this paper balanced and ready to finalize?">Audit active paper</button>
+      </div>
+
+      <div class="bot-messages" id="bot-messages"></div>
+
+      <form class="bot-input-bar" id="bot-form">
+        <input type="text" id="bot-input" class="input-control" placeholder="Ask about Q1, exam tiers, or balance…" autocomplete="off" required>
+        <button type="submit" class="btn btn-primary btn-sm" id="bot-send-btn">Send</button>
+      </form>
+    </aside>
+  </div>
+
+  <!-- Add Question Modal -->
+  <div class="modal-backdrop hidden" id="add-q-modal" role="dialog" aria-modal="true" aria-labelledby="add-q-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="add-q-title">Add Verified Question to Bank</h3>
+        <button type="button" class="icon-close" data-close="add-q-modal" aria-label="Close">&times;</button>
+      </div>
+      <form id="add-q-form" class="compact-form">
+        <div class="form-row-2">
+          <div class="field">
+            <label for="new-q-unit">Unit / Section</label>
+            <input type="text" id="new-q-unit" class="input-control" placeholder="e.g. Quantitative Aptitude" required>
+          </div>
+          <div class="field">
+            <label for="new-q-exam">Exam Family</label>
+            <input type="text" id="new-q-exam" class="input-control" value="SSC CGL / College">
+          </div>
+        </div>
+        <div class="form-row-3">
+          <div class="field">
+            <label for="new-q-type">Type</label>
+            <select id="new-q-type" class="input-control">
+              <option value="MCQ">MCQ</option>
+              <option value="Short Answer">Short Answer</option>
+              <option value="Descriptive">Descriptive</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="new-q-diff">Difficulty</label>
+            <select id="new-q-diff" class="input-control">
+              <option value="Easy">Easy</option>
+              <option value="Medium" selected>Medium</option>
+              <option value="Hard">Hard</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="new-q-marks">Marks</label>
+            <input type="number" id="new-q-marks" class="input-control mono" min="1" value="2" required>
+          </div>
+        </div>
+        <div class="field">
+          <label for="new-q-text">Question Prompt</label>
+          <textarea id="new-q-text" class="input-control" rows="2" required></textarea>
+        </div>
+        <div class="field" id="new-q-options-wrap">
+          <label for="new-q-options">MCQ Options (one per line)</label>
+          <textarea id="new-q-options" class="input-control" rows="3" placeholder="Option A&#10;Option B&#10;Option C&#10;Option D"></textarea>
+        </div>
+        <div class="field">
+          <label for="new-q-answer">Correct Answer / Marking Key</label>
+          <input type="text" id="new-q-answer" class="input-control" required>
+        </div>
+        <div class="field">
+          <label for="new-q-solution">Step-by-Step Solution</label>
+          <textarea id="new-q-solution" class="input-control" rows="3" required></textarea>
+        </div>
+        <div class="field">
+          <label for="new-q-shortcut">Shortcut / Teaching Tip (Optional)</label>
+          <input type="text" id="new-q-shortcut" class="input-control">
+        </div>
+        <div id="add-q-error" class="inline-alert error hidden"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" data-close="add-q-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Check Similarity &amp; Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Settings Modal (LLM Provider & Google Apps Script) -->
+  <div class="modal-backdrop hidden" id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-card modal-md">
+      <div class="modal-head">
+        <h3 id="settings-title">Workspace Settings</h3>
+        <button type="button" class="icon-close" data-close="settings-modal" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-tabs" role="tablist" aria-label="Settings sections">
+        <button type="button" class="modal-tab active" data-settings-tab="llm" id="stab-llm" role="tab" aria-selected="true">LLM Provider</button>
+        <button type="button" class="modal-tab" data-settings-tab="gas" id="stab-gas" role="tab" aria-selected="false">Google Apps Script</button>
+      </div>
+
+      <!-- Pane 1: LLM Provider -->
+      <div class="modal-pane" id="spane-llm">
+        <form id="settings-form" class="compact-form">
+          <div class="field">
+            <label for="set-provider">Active Generation &amp; Query Engine</label>
+            <select id="set-provider" class="input-control">
+              <option value="demo">Demo Mode (Built-in Synthesizer — Offline Ready)</option>
+              <option value="gemini">Google Gemini API</option>
+              <option value="openai">OpenAI API</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="set-gemini-key">Gemini API Key (kept in server memory only)</label>
+            <input type="password" id="set-gemini-key" class="input-control mono" placeholder="AIza... (optional)">
+            <span class="field-hint" id="gemini-status-hint">Not configured</span>
+          </div>
+          <div class="field">
+            <label for="set-openai-key">OpenAI API Key (kept in server memory only)</label>
+            <input type="password" id="set-openai-key" class="input-control mono" placeholder="sk-... (optional)">
+            <span class="field-hint" id="openai-status-hint">Not configured</span>
+          </div>
+          <div class="inline-alert info">
+            <strong>Cloud-Ready Note:</strong> Running locally with SQLite persistence. When Google Cloud sign-in is available later, this project includes a ready-to-deploy <code>Dockerfile</code> and repository abstraction to swap to Cloud Run, Firestore, and Firebase Auth.
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-secondary" data-close="settings-modal">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save Engine Settings</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Pane 2: Google Apps Script Bridge -->
+      <div class="modal-pane hidden" id="spane-gas">
+        <form id="gas-settings-form" class="compact-form">
+          <div class="gas-status-card" id="gas-status-card">
+            <span id="gas-status-text">Not configured yet. Paste your Apps Script Web App URL below.</span>
+            <a href="#" target="_blank" rel="noopener" class="gas-result-link hidden" id="gas-sheet-link" style="margin-top:0">Open Sheet &rarr;</a>
+          </div>
+          <div class="field">
+            <label for="gas-webapp-url">Apps Script Web App URL</label>
+            <input type="url" id="gas-webapp-url" class="input-control mono" placeholder="https://script.google.com/macros/s/.../exec">
+            <span class="field-hint">Deploy <code>Code.gs</code> as a Web App (Execute as: Me, Who has access: Anyone).</span>
+          </div>
+          <div class="field">
+            <label for="gas-shared-token">Shared Secret Token (optional, kept in server memory only)</label>
+            <input type="password" id="gas-shared-token" class="input-control mono" placeholder="Matches PAPERCRAFT_TOKEN Script Property">
+            <span class="field-hint" id="gas-token-hint">Optional — recommended if your Web App URL is public.</span>
+          </div>
+          <div class="field">
+            <label for="gas-default-email">Default Gmail Recipient (score reports &amp; finalized notices)</label>
+            <input type="email" id="gas-default-email" class="input-control" placeholder="teacher@college.edu">
+          </div>
+          <div class="checkbox-grid" style="grid-template-columns:1fr;gap:8px">
+            <label class="squash-toggle squash-toggle-sm" for="gas-auto-attempts">
+              <input type="checkbox" id="gas-auto-attempts">
+              <span class="squash-track"><span class="squash-thumb"></span></span>
+              <span class="squash-label">Auto-log submitted exam attempts to Google Sheet</span>
+            </label>
+            <label class="squash-toggle squash-toggle-sm" for="gas-auto-email">
+              <input type="checkbox" id="gas-auto-email">
+              <span class="squash-track"><span class="squash-thumb"></span></span>
+              <span class="squash-label">Auto-email score reports &amp; finalized notices via Gmail</span>
+            </label>
+          </div>
+          <div class="gas-action-row">
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-gas-copy-code">Copy Code.gs</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-gas-download-code">Download Code.gs</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-gas-test">Test Connection</button>
+          </div>
+          <details class="gas-guide-box">
+            <summary>5-Minute Setup Steps</summary>
+            <ol>
+              <li>Open a Google Sheet &rarr; <strong>Extensions &rarr; Apps Script</strong>.</li>
+              <li>Paste <strong>Code.gs</strong> (click <em>Copy Code.gs</em> above) and save.</li>
+              <li><em>Optional:</em> Add Script Property <code>PAPERCRAFT_TOKEN</code> matching your token above.</li>
+              <li>Run <strong><code>setupPaperCraft</code></strong> once to approve Sheets, Docs &amp; Gmail permissions.</li>
+              <li>Click <strong>Deploy &rarr; New deployment &rarr; Web app</strong> (Execute as: <em>Me</em>, Access: <em>Anyone</em>), then paste the <code>/exec</code> URL above, click <strong>Save</strong>, and <strong>Test Connection</strong>.</li>
+            </ol>
+          </details>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-secondary" data-close="settings-modal">Close</button>
+            <button type="submit" class="btn btn-primary">Save Apps Script Settings</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Teacher / Reviewer Auth Modal -->
+  <div class="modal-backdrop hidden" id="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+    <div class="modal-card modal-sm">
+      <div class="modal-head">
+        <h3 id="auth-title">Teacher &amp; Reviewer Session</h3>
+        <button type="button" class="icon-close" data-close="auth-modal" aria-label="Close">&times;</button>
+      </div>
+      <p class="field-hint mb-sm">Reviewer identity is logged in the audit trail whenever questions are edited, approved, or finalized.</p>
+      <div class="demo-accounts-box">
+        <div class="small-label">Quick Demo Sign-In</div>
+        <div class="demo-account-btns" id="demo-account-btns"></div>
+      </div>
+      <form id="auth-login-form" class="compact-form mt-md">
+        <div class="field">
+          <label for="auth-email">Email</label>
+          <input type="email" id="auth-email" class="input-control" value="ananya@papercraft.edu" required>
+        </div>
+        <div class="field">
+          <label for="auth-password">Password</label>
+          <input type="password" id="auth-password" class="input-control" value="demo1234" required>
+        </div>
+        <div id="auth-error" class="inline-alert error hidden"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" data-close="auth-modal">Close</button>
+          <button type="submit" class="btn btn-primary">Sign In</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+  <script src="/static/motion.js?v=3"></script>
+  <script src="/static/video-lock.js?v=4"></script>
+  <script src="/static/app.js?v=8"></script>
+  <script src="/static/face-unlock.js?v=2"></script>
+  <script src="/static/extensions.js?v=5"></script>
+</body>
+</html>
