@@ -125,6 +125,7 @@
     document.querySelectorAll(".nav-tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
     document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === `panel-${tab}`));
     syncWorkflowStrip(tab);
+    window.PCGA4?.trackPage?.(tab);
     if (window.PCMotion) {
       requestAnimationFrame(() => {
         window.PCMotion.updateAllGliders();
@@ -330,6 +331,7 @@
     });
     document.getElementById("spane-llm")?.classList.toggle("hidden", tab !== "llm");
     document.getElementById("spane-gas")?.classList.toggle("hidden", tab !== "gas");
+    document.getElementById("spane-ga4")?.classList.toggle("hidden", tab !== "ga4");
   }
 
   /* ---------------- Tab 1: Exams & Selection Guide ---------------- */
@@ -2566,9 +2568,13 @@
         closeMenu();
         openSettingsModal(e.currentTarget, "gas");
       });
+      document.getElementById("menu-open-ga4")?.addEventListener("click", (e) => {
+        closeMenu();
+        openSettingsModal(e.currentTarget, "ga4");
+      });
     }
 
-    // Settings Modal (origin-aware, tabbed: LLM Provider + Google Apps Script)
+    // Settings Modal (origin-aware, tabbed: LLM Provider + Google Apps Script + GA4)
     const openSettingsModal = (trigger, initialTab = "llm") => {
       document.getElementById("set-provider").value = state.provider.active_provider;
       document.getElementById("gemini-status-hint").textContent = state.provider.gemini_configured ? "Configured in server memory" : "Not configured";
@@ -2580,6 +2586,7 @@
       document.getElementById("gas-auto-email").checked = !!g.auto_email_reports;
       document.getElementById("gas-shared-token").value = "";
       updateGasUI();
+      if (window.PCGA4) window.PCGA4.populateForm();
       switchSettingsTab(initialTab);
       const modal = document.getElementById("settings-modal");
       if (window.PCMotion) window.PCMotion.openOriginAware(modal, trigger);

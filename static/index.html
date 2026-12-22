@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/static/styles.css?v=5">
-  <link rel="stylesheet" href="/static/theme-motion.css?v=9">
+  <link rel="stylesheet" href="/static/theme-motion.css?v=10">
 </head>
 <body>
   <div class="app-shell">
@@ -82,6 +82,10 @@
               <button type="button" class="origin-menu-item" role="menuitem" id="menu-open-gas">
                 <span>Google Apps Script</span>
                 <span class="badge badge-neutral mono" id="menu-gas-badge">Setup</span>
+              </button>
+              <button type="button" class="origin-menu-item" role="menuitem" id="menu-open-ga4">
+                <span>Google Analytics 4</span>
+                <span class="badge badge-neutral mono" id="menu-ga4-badge">Setup</span>
               </button>
               <button type="button" class="origin-menu-item" role="menuitem" id="menu-open-faceunlock">
                 <span>FaceUnlock AI</span>
@@ -849,6 +853,7 @@
       <div class="modal-tabs" role="tablist" aria-label="Settings sections">
         <button type="button" class="modal-tab active" data-settings-tab="llm" id="stab-llm" role="tab" aria-selected="true">LLM Provider</button>
         <button type="button" class="modal-tab" data-settings-tab="gas" id="stab-gas" role="tab" aria-selected="false">Google Apps Script</button>
+        <button type="button" class="modal-tab" data-settings-tab="ga4" id="stab-ga4" role="tab" aria-selected="false">Google Analytics 4</button>
       </div>
 
       <!-- Pane 1: LLM Provider -->
@@ -936,6 +941,52 @@
           </div>
         </form>
       </div>
+
+      <!-- Pane 3: Google Analytics 4 (GA4) -->
+      <div class="modal-pane hidden" id="spane-ga4">
+        <form id="ga4-settings-form" class="compact-form">
+          <div class="gas-status-card" id="ga4-status-card">
+            <span id="ga4-status-text">Not configured yet. Paste your GA4 Measurement ID (G-XXXXXXXXXX) below.</span>
+          </div>
+          <div class="field">
+            <label for="ga4-measurement-id">GA4 Measurement ID</label>
+            <input type="text" id="ga4-measurement-id" class="input-control mono" placeholder="G-XXXXXXXXXX" autocomplete="off">
+            <span class="field-hint">Found in Google Analytics &rarr; Admin &rarr; Data Streams &rarr; Web.</span>
+          </div>
+          <div class="field">
+            <label for="ga4-api-secret">Measurement Protocol API Secret (optional, server memory only)</label>
+            <input type="password" id="ga4-api-secret" class="input-control mono" placeholder="Optional — for server-side debug ping">
+            <span class="field-hint" id="ga4-secret-hint">Optional — standard web tracking works with Measurement ID alone.</span>
+          </div>
+          <div class="checkbox-grid" style="grid-template-columns:1fr;gap:8px">
+            <label class="squash-toggle squash-toggle-sm" for="ga4-enabled">
+              <input type="checkbox" id="ga4-enabled" checked>
+              <span class="squash-track"><span class="squash-thumb"></span></span>
+              <span class="squash-label">Enable live GA4 tracking (<code>gtag.js</code>)</span>
+            </label>
+            <label class="squash-toggle squash-toggle-sm" for="ga4-debug">
+              <input type="checkbox" id="ga4-debug">
+              <span class="squash-track"><span class="squash-thumb"></span></span>
+              <span class="squash-label">Enable GA4 DebugView mode</span>
+            </label>
+          </div>
+          <div class="gas-action-row">
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-ga4-test">Verify Measurement ID</button>
+          </div>
+          <details class="gas-guide-box">
+            <summary>3-Step GA4 Setup</summary>
+            <ol>
+              <li>Open <a href="https://analytics.google.com" target="_blank" rel="noopener">Google Analytics</a> &rarr; <strong>Admin &rarr; Data Streams &rarr; Web</strong>.</li>
+              <li>Copy your <strong>Measurement ID</strong> (starts with <code>G-</code>) and paste it above.</li>
+              <li>Click <strong>Save GA4 Settings</strong>, then tap <strong>Verify Measurement ID</strong>. Events (tab views, logins, exams started/submitted, exports) start streaming immediately without PII.</li>
+            </ol>
+          </details>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-secondary" data-close="settings-modal">Close</button>
+            <button type="submit" class="btn btn-primary">Save GA4 Settings</button>
+          </div>
+        </form>
+      </div>
     </div>
   </div>
 
@@ -974,7 +1025,8 @@
 
   <script src="/static/motion.js?v=3"></script>
   <script src="/static/video-lock.js?v=4"></script>
-  <script src="/static/app.js?v=8"></script>
+  <script src="/static/ga4.js?v=1"></script>
+  <script src="/static/app.js?v=9"></script>
   <script src="/static/face-unlock.js?v=2"></script>
   <script src="/static/extensions.js?v=5"></script>
 </body>

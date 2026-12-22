@@ -1858,7 +1858,8 @@ body.student-portal [data-wf-tab="builder"],
 body.student-portal #hero-build-btn,
 body.student-portal #hero-review-btn,
 body.student-portal #open-auth-btn,
-body.student-portal #menu-open-gas {
+body.student-portal #menu-open-gas,
+body.student-portal #menu-open-ga4 {
   display: none !important;
 }
 

@@ -13,7 +13,11 @@ import base64
 import csv
 import html
 import io
+import json
+import os
 import re
+import urllib.error
+import urllib.request
 import uuid
 from datetime import datetime
 from pathlib import Path
@@ -1532,6 +1536,133 @@ def save_gas_settings(payload: AppsScriptConfigRequest) -> dict[str, Any]:
         )
     except AppsScriptError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+_GA4_MEASUREMENT_ID_RE = re.compile(r"^G-[A-Z0-9]{4,16}$")
+_GA4_RUNTIME_SECRET: str = os.getenv("GA4_API_SECRET", "").strip()
+
+
+class GA4ConfigRequest(BaseModel):
+    measurement_id: str = ""
+    enabled: bool = True
+    debug_mode: bool = False
+    api_secret: str = ""
+    clear_secret: bool = False
+
+
+def get_ga4_status() -> dict[str, Any]:
+    saved = db.get_setting("ga4") or {}
+    env_id = os.getenv("GA4_MEASUREMENT_ID", "").strip().upper()
+    measurement_id = str(saved.get("measurement_id") if "measurement_id" in saved else env_id).strip().upper()
+    valid = bool(_GA4_MEASUREMENT_ID_RE.match(measurement_id))
+    enabled = bool(saved.get("enabled", bool(env_id))) and valid
+    return {
+        "measurement_id": measurement_id,
+        "enabled": enabled,
+        "debug_mode": bool(saved.get("debug_mode", False)),
+        "configured": valid,
+        "api_secret_configured": bool(_GA4_RUNTIME_SECRET),
+        "last_status": str(saved.get("last_status", "connected" if enabled else "not_configured")),
+        "last_error": str(saved.get("last_error", "")),
+        "last_checked_at": str(saved.get("last_checked_at", "")),
+    }
+
+
+@app.get("/api/settings/ga4")
+def get_ga4_settings() -> dict[str, Any]:
+    return get_ga4_status()
+
+
+@app.post("/api/settings/ga4")
+def save_ga4_settings(
+    payload: GA4ConfigRequest,
+    authorization: str | None = Header(default=None),
+) -> dict[str, Any]:
+    global _GA4_RUNTIME_SECRET
+    sess = _require_faculty(authorization)
+    mid = payload.measurement_id.strip().upper()
+    if mid and not _GA4_MEASUREMENT_ID_RE.match(mid):
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid GA4 Measurement ID. Expected format like G-XXXXXXXXXX.",
+        )
+    if payload.clear_secret:
+        _GA4_RUNTIME_SECRET = ""
+    elif payload.api_secret.strip():
+        _GA4_RUNTIME_SECRET = payload.api_secret.strip()
+
+    prev = db.get_setting("ga4") or {}
+    enabled = bool(payload.enabled and mid)
+    db.set_setting(
+        "ga4",
+        {
+            "measurement_id": mid,
+            "enabled": enabled,
+            "debug_mode": bool(payload.debug_mode),
+            "last_status": "configured" if enabled else "not_configured",
+            "last_error": "",
+            "last_checked_at": prev.get("last_checked_at", ""),
+        },
+    )
+    db.add_audit(None, sess.get("display_name", "Faculty"), "ga4_settings", f"Updated GA4 ({mid or 'disabled'}, enabled={enabled}).")
+    return get_ga4_status()
+
+
+@app.post("/api/integrations/ga4/test")
+def test_ga4_connection(authorization: str | None = Header(default=None)) -> dict[str, Any]:
+    _require_faculty(authorization)
+    saved = db.get_setting("ga4") or {}
+    cfg = get_ga4_status()
+    mid = cfg["measurement_id"]
+    if not mid or not _GA4_MEASUREMENT_ID_RE.match(mid):
+        raise HTTPException(status_code=400, detail="Enter a valid GA4 Measurement ID (G-XXXXXXXXXX) first.")
+
+    checked_at = db.utc_now()
+    try:
+        if _GA4_RUNTIME_SECRET:
+            url = f"https://www.google-analytics.com/debug/mp/collect?measurement_id={mid}&api_secret={_GA4_RUNTIME_SECRET}"
+            body = json.dumps({
+                "client_id": "papercraft.test.client",
+                "events": [{"name": "papercraft_test_ping", "params": {"source": "settings_test"}}],
+            }).encode("utf-8")
+            req = urllib.request.Request(url, data=body, method="POST", headers={"Content-Type": "application/json"})
+            with urllib.request.urlopen(req, timeout=8) as resp:
+                data = json.loads(resp.read().decode("utf-8") or "{}")
+            msgs = data.get("validationMessages") or []
+            if msgs:
+                err_txt = "; ".join(m.get("description", "Validation error") for m in msgs)
+                raise RuntimeError(err_txt)
+            detail_msg = "Measurement Protocol debug ping accepted by Google Analytics 4."
+        else:
+            url = f"https://www.googletagmanager.com/gtag/js?id={mid}"
+            req = urllib.request.Request(url, method="GET", headers={"User-Agent": "PaperCraft-Studio/1.0"})
+            with urllib.request.urlopen(req, timeout=8) as resp:
+                if resp.status != 200:
+                    raise RuntimeError(f"Google Tag Manager returned HTTP {resp.status}.")
+            detail_msg = f"Verified gtag.js script for {mid} is reachable from Google."
+
+        saved.update({
+            "measurement_id": mid,
+            "enabled": cfg["enabled"],
+            "debug_mode": cfg["debug_mode"],
+            "last_status": "connected",
+            "last_error": "",
+            "last_checked_at": checked_at,
+        })
+        db.set_setting("ga4", saved)
+        return {"ok": True, "message": detail_msg, "status": get_ga4_status()}
+    except Exception as exc:
+        err = str(exc)
+        saved.update({
+            "measurement_id": mid,
+            "enabled": cfg["enabled"],
+            "debug_mode": cfg["debug_mode"],
+            "last_status": "error",
+            "last_error": err[:240],
+            "last_checked_at": checked_at,
+        })
+        db.set_setting("ga4", saved)
+        raise HTTPException(status_code=502, detail=f"GA4 verification failed: {err}") from exc
 
 
 @app.get("/api/integrations/apps-script/code")
